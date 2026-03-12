@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Trang không tìm thấy</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <main id="main-content">
+        <div class="error-container">
+            <div class="error-icon">🔍</div>
+            <div class="error-code">404</div>
+            <h1 class="error-title">Trang không tìm thấy</h1>
+            <p class="error-description">
+                Xin lỗi, chúng tôi không thể tìm thấy trang bạn đang tìm kiếm. 
+                Nó có thể đã bị di chuyển hoặc xóa.
+            </p>
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">Quay lại trang chủ</a>
+                <a th:href="@{/books}" class="btn btn-secondary">Duyệt sách</a>
+            </div>
+        </div>
+    </main>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        window.analyticsData.pageType = 'error-404';
+    </script>
+</body>
+</html>

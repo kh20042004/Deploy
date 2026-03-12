@@ -1,0 +1,36 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Build
+target/
+build/
+*.class
+*.jar
+*.war
+
+# Dependencies
+node_modules/
+.m2/
+
+# Environment & Credentials
+.env
+.env.local
+.env.*.local
+application-local.properties
+application-dev.properties
+
+# Uploads
+uploads/
+
+# Logs
+*.log
+logs/
+
+# OS
+Thumbs.db
+.DS_Store

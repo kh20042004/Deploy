@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết đơn hàng - Cửa hàng sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <main class="py-8">
+        <div class="container">
+            <div class="mb-4">
+                <a th:href="@{/orders}" class="btn btn-secondary">← Quay lại lịch sử đơn hàng</a>
+            </div>
+
+            <h1 class="mb-4">📄 Chi tiết đơn hàng <span th:text="'#' + ${order.id}"></span></h1>
+            
+            <!-- Thông báo -->
+            <div th:if="${success}" class="alert alert-success mb-4">
+                <strong>✅</strong> <span th:text="${success}"></span>
+            </div>
+            <div th:if="${error}" class="alert alert-danger mb-4">
+                <strong>⚠️</strong> <span th:text="${error}"></span>
+            </div>
+
+            <!-- Thông tin đơn hàng -->
+            <div class="cart-summary mb-6" style="max-width: 100%;">
+                <div class="cart-summary-row">
+                    <span>📅 Ngày đặt hàng:</span>
+                    <strong th:text="${#dates.format(order.invoiceDate, 'dd/MM/yyyy HH:mm')}"></strong>
+                </div>
+                <div class="cart-summary-row">
+                    <span>📌 Trạng thái:</span>
+                    <span class="badge" 
+                          th:style="${order.status.name() == 'PENDING'} ? 'background:#f59e0b;color:#fff;' : (${order.status.name() == 'DELIVERED'} ? 'background:#10b981;color:#fff;' : (${order.status.name() == 'CANCELLED'} ? 'background:#ef4444;color:#fff;' : ''))"
+                          th:text="${order.status.displayName}"></span>
+                </div>
+                <div class="cart-summary-row total">
+                    <span>💰 Tổng cộng:</span>
+                    <strong>
+                        <span th:text="${#numbers.formatDecimal(order.price, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                    </strong>
+                </div>
+            </div>
+
+            <!-- ADMIN: Cập nhật trạng thái -->
+            <div sec:authorize="hasRole('ROLE_ADMIN')" class="mb-6" style="padding:1rem; background:#f0f4ff; border-radius:8px;">
+                <h3 style="margin-bottom:0.5rem;">🔧 Quản lý trạng thái (Để quản trị viên)</h3>
+                <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post" style="display:flex; gap:0.5rem; align-items:center;">
+                    <select name="status" class="form-control" style="max-width:200px;">
+                        <option th:each="s : ${orderStatuses}" th:value="${s.name()}" th:text="${s.displayName}" th:selected="${s == order.status}"></option>
+                    </select>
+                    <button type="submit" class="btn btn-primary btn-sm">Cập nhật</button>
+                </form>
+            </div>
+
+            <!-- User: Hủy đơn hàng -->
+            <div th:if="${order.status.name() == 'PENDING'}" class="mb-6">
+                <form th:action="@{/orders/{id}/cancel(id=${order.id})}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này?')">❌ Hủy đơn hàng</button>
+                </form>
+            </div>
+
+            <!-- Danh sách sản phẩm trong đơn -->
+            <h2 class="mb-4">📦 Sản phẩm trong đơn hàng</h2>
+            <div class="books-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>📖 Tên sách</th>
+                            <th>✍️ Tác giả</th>
+                            <th>💰 Đơn giá</th>
+                            <th>📦 Số lượng</th>
+                            <th>💵 Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="item : ${order.itemInvoices}">
+                            <td>
+                                <strong th:text="${item.book.title}"></strong>
+                            </td>
+                            <td th:text="${item.book.author}"></td>
+                            <td>
+                                <span style="color: var(--secondary-600);">
+                                    <span th:text="${#numbers.formatDecimal(item.book.price, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-primary" th:text="${item.quantity}"></span>
+                            </td>
+                            <td>
+                                <strong>
+                                    <span th:text="${#numbers.formatDecimal(item.book.price * item.quantity, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                                </strong>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="form-actions mt-6">
+                <a th:href="@{/orders}" class="btn btn-secondary btn-lg">← Quay lại lịch sử</a>
+                <a th:href="@{/books}" class="btn btn-primary btn-lg">📚 Tiếp tục mua sắm</a>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        window.analyticsData = window.analyticsData || {};
+        window.analyticsData.pageType = 'order-detail';
+    </script>
+</body>
+</html>

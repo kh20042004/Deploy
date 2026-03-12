@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng - Cửa hàng sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <main class="py-8">
+        <div class="container">
+            <h1 class="mb-8">🛒 Giỏ hàng của bạn</h1>
+
+            <!-- Thông báo thanh toán thành công -->
+            <div th:if="${checkoutSuccess}" class="alert alert-success mb-6" style="padding: 20px; border-radius: 12px; background: linear-gradient(135deg, #d4edda, #c3e6cb); border: 1px solid #28a745;">
+                <h3 style="margin-bottom: 8px;">✅ Thanh toán thành công!</h3>
+                <p style="margin-bottom: 12px;">Đơn hàng <strong th:text="'#' + ${orderId}"></strong> đã được tạo thành công.</p>
+                <a th:href="@{/orders/{id}(id=${orderId})}" class="btn btn-primary btn-sm">👁️ Xem chi tiết đơn hàng</a>
+                <a th:href="@{/orders}" class="btn btn-secondary btn-sm">📋 Xem lịch sử đơn hàng</a>
+            </div>
+
+            <!-- Giỏ hàng với các mục -->
+            <div th:if="${!#lists.isEmpty(cart.cartItems)}">
+                <div class="cart-container">
+                    <!-- Bảng mục trong giỏ hàng -->
+                    <div class="cart-items-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>📖 Tiêu đề sách</th>
+                                    <th>💰 Giá</th>
+                                    <th>📦 Số lượng</th>
+                                    <th>💵 Tổng</th>
+                                    <th>⚙️ Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${cart.cartItems}">
+                                    <td>
+                                        <strong th:text="${item.bookName}"></strong>
+                                    </td>
+                                    <td>
+                                        <span class="text-success">
+                                            <span th:text="${#numbers.formatDecimal(item.price, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 4px;">
+                                            <a class="btn btn-secondary btn-sm"
+                                               th:href="@{/cart/updateCart/{id}/{qty}(id=${item.bookId}, qty=${item.quantity > 1 ? item.quantity - 1 : 1})}"
+                                               style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; padding: 0;">
+                                                −
+                                            </a>
+                                            <input type="number" 
+                                                   min="1" 
+                                                   class="form-control quantity"
+                                                   th:value="${item.quantity}"
+                                                   th:attr="data-id=${item.bookId}"
+                                                   style="max-width: 60px; text-align: center;"
+                                                   readonly>
+                                            <a class="btn btn-secondary btn-sm"
+                                               th:href="@{/cart/updateCart/{id}/{qty}(id=${item.bookId}, qty=${item.quantity + 1})}"
+                                               style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; padding: 0;">
+                                                +
+                                            </a>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <strong>
+                                            <span th:text="${#numbers.formatDecimal(item.price * item.quantity, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-danger btn-sm"
+                                           th:href="@{/cart/removeFromCart/{id}(id=${item.bookId})}"
+                                           title="Xóa khỏi giỏ hàng">
+                                            🗑️ Xóa
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Tóm tắt giỏ hàng (Sidebar) -->
+                    <div class="cart-summary">
+                        <h2 class="cart-summary-title">📊 Tóm tắt đơn hàng</h2>
+                        
+                        <div class="cart-summary-row">
+                            <span>Tổng phụ:</span>
+                            <strong>
+                                <span th:text="${#numbers.formatDecimal(totalPrice, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                            </strong>
+                        </div>
+                        
+                        <div class="cart-summary-row">
+                            <span>Mục:</span>
+                            <strong th:text="${totalQuantity}"></strong>
+                        </div>
+                        
+                        <div class="cart-summary-row">
+                            <span>Vận chuyển:</span>
+                            <strong>Miễn phí</strong>
+                        </div>
+                        
+                        <div class="cart-summary-row total">
+                            <span>Tổng cộng:</span>
+                            <strong>
+                                <span th:text="${#numbers.formatDecimal(totalPrice, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                            </strong>
+                        </div>
+
+                        <div class="cart-actions">
+                            <a class="btn btn-primary btn-lg" th:href="@{/cart/checkout}"
+                               onclick="return confirm('Bạn có chắc chắn muốn thanh toán đơn hàng này?')">
+                                ✅ Tiến hành thanh toán
+                            </a>
+                            <a class="btn btn-secondary btn-lg" th:href="@{/books}">
+                                ← Tiếp tục mua sắm
+                            </a>
+                            <a class="btn btn-danger btn-lg" th:href="@{/cart/clearCart}"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa toàn bộ giỏ hàng?')">
+                                🗑️ Xóa giỏ hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Giỏ hàng trống -->
+            <div th:if="${#lists.isEmpty(cart.cartItems)}" class="empty-cart">
+                <div class="empty-cart-icon">🛒</div>
+                <h2 class="empty-cart-title">Giỏ hàng của bạn trống</h2>
+                <p class="empty-cart-text">Bắt đầu mua sắm để thêm sách vào giỏ hàng của bạn!</p>
+                <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
+                    <a class="btn btn-primary btn-lg" th:href="@{/books}">📚 Duyệt sách</a>
+                    <a class="btn btn-secondary btn-lg" th:href="@{/orders}">📋 Xem lịch sử đơn hàng</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        window.analyticsData = window.analyticsData || {};
+        window.analyticsData.pageType = 'cart';
+    </script>
+</body>
+</html>

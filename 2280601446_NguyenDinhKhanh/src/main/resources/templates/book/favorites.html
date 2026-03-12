@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sách yêu thích - Cửa hàng sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+    <th:block th:replace="~{layout::app-css}"></th:block>
+    <link rel="stylesheet" th:href="@{/css/book-detail.css}">
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <main class="py-8">
+        <div class="container">
+            <div class="page-header">
+                <h1>❤️ Sách yêu thích</h1>
+                <a th:href="@{/books}" class="btn btn-secondary">← Quay lại danh sách</a>
+            </div>
+
+            <!-- Success/Error messages -->
+            <div th:if="${success}" class="alert alert-success mb-4">
+                <strong>✅</strong> <span th:text="${success}"></span>
+            </div>
+
+            <div th:if="${favorites.isEmpty()}" class="empty-state">
+                <div class="empty-icon">🤍</div>
+                <h3>Chưa có sách yêu thích</h3>
+                <p>Hãy nhấn vào biểu tượng ❤️ trên sách để thêm vào danh sách yêu thích!</p>
+                <a th:href="@{/books}" class="btn btn-primary">Khám phá sách</a>
+            </div>
+
+            <div th:if="${!favorites.isEmpty()}" class="favorites-grid">
+                <div th:each="fav : ${favorites}" class="favorite-card">
+                    <div class="favorite-image">
+                        <a th:href="@{/books/detail/{id}(id=${fav.book.id})}">
+                            <img th:if="${fav.book.imageUrl != null}" 
+                                 th:src="@{'/uploads/books/' + ${fav.book.imageUrl}}" 
+                                 th:alt="${fav.book.title}"
+                                 class="fav-book-cover">
+                            <div th:if="${fav.book.imageUrl == null}" class="fav-cover-placeholder">📕</div>
+                        </a>
+                    </div>
+                    <div class="favorite-info">
+                        <h3>
+                            <a th:href="@{/books/detail/{id}(id=${fav.book.id})}" 
+                               th:text="${fav.book.title}" class="fav-title-link"></a>
+                        </h3>
+                        <p class="fav-author">✍️ <span th:text="${fav.book.author}"></span></p>
+                        <p class="fav-price">
+                            💰 <span th:text="${#numbers.formatDecimal(fav.book.price, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                        </p>
+                        <span class="badge badge-primary" 
+                              th:text="${fav.book.category != null ? fav.book.category.name : 'Chưa phân loại'}"></span>
+                        <div class="fav-actions">
+                            <form th:action="@{/cart/add-to-cart}" method="post" class="d-inline">
+                                <input type="hidden" name="id" th:value="${fav.book.id}">
+                                <input type="hidden" name="name" th:value="${fav.book.title}">
+                                <input type="hidden" name="price" th:value="${fav.book.price}">
+                                <button type="submit" class="btn btn-success btn-sm">🛒 Thêm vào giỏ</button>
+                            </form>
+                            <form th:action="@{/favorites/toggle/{id}(id=${fav.book.id})}" method="post" class="d-inline">
+                                <input type="hidden" name="returnUrl" value="/favorites">
+                                <button type="submit" class="btn btn-danger btn-sm">🗑 Bỏ yêu thích</button>
+                            </form>
+                        </div>
+                        <small class="fav-date">
+                            Đã thêm: <span th:text="${#temporals.format(fav.createdAt, 'dd/MM/yyyy')}"></span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+</body>
+</html>

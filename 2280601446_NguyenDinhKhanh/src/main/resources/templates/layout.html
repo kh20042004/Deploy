@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Cửa hàng sách - Khám phá và mua sắm những cuốn sách yêu thích của bạn">
+    <meta name="theme-color" content="#3966ff">
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+    <title th:text="'Cửa hàng sách - ' + ${pageTitle ?: 'Chào mừng'}"></title>
+
+    <!-- Design System & Layout CSS -->
+    <link th:fragment="link-css" rel="stylesheet" th:href="@{/css/design-system.css}">
+    <link th:fragment="custom-css" rel="stylesheet" th:href="@{/css/layout.css}">
+    <link th:fragment="app-css" rel="stylesheet" th:href="@{/css/app.css}">
+
+    <!-- Preload fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <!-- A/B Testing Analytics -->
+    <script>
+        // Simple A/B testing tracking
+        window.analyticsData = {
+            pageLoad: new Date().getTime(),
+            variant: 'new-design-v1',
+            userId: Math.random().toString(36).substr(2, 9)
+        };
+    </script>
+</head>
+
+<body class="d-flex flex-column h-100">
+    <a href="#main-content" class="skip-link">Bỏ qua đến nội dung chính</a>
+
+    <!-- Đầu trang & Điều hướng -->
+    <header th:fragment="header" class="header">
+        <div class="container">
+            <nav class="navbar">
+                <a class="navbar-brand" th:href="@{/}">
+                    <span class="navbar-brand-icon">📚</span>
+                    <span>Cửa hàng sách</span>
+                </a>
+
+                <button class="navbar-toggler" id="navbar-toggle" aria-label="Bật/tắt điều hướng">
+                    ☰
+                </button>
+
+                <ul class="navbar-menu" id="navbar-menu">
+                    <li class="nav-item">
+                        <a class="nav-link active" th:href="@{/}">🏠 Trang chủ</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/books}">📖 Sách</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/books/add}">➕ Thêm sách</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/cart}">
+                            🛒 Giỏ hàng
+                            <span th:if="${cartQuantity != null && cartQuantity > 0}" class="navbar-badge"
+                                th:text="${cartQuantity}"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/orders}">📋 Đơn hàng</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/favorites}">
+                            ❤️ Yêu thích
+                            <span th:if="${favoriteCount != null && favoriteCount > 0}" class="navbar-badge"
+                                th:text="${favoriteCount}"></span>
+                        </a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <div class="navbar-user-inline">
+                            <span class="navbar-user-name">
+                                👤 <span sec:authentication="name"></span>
+                            </span>
+                            <form th:action="@{/logout}" method="post" style="display: inline-block; margin: 0;">
+                                <button type="submit" class="btn btn-outline-light btn-sm navbar-logout-btn">
+                                    🚪 Đăng xuất
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="btn btn-primary btn-sm" th:href="@{/login}">🔐 Đăng nhập</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+
+
+    <!-- Nội dung chính -->
+    <main id="main-content" class="flex-grow">
+        <div class="container">
+            <div th:fragment="content"></div>
+        </div>
+    </main>
+
+    <!-- Chân trang -->
+    <th:block th:fragment="footer">
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>Về Cửa hàng sách</h3>
+                    <p>Cửa hàng sách trực tuyến đáng tin cậy của bạn với lựa chọn sách rộng rãi trên tất cả các thể
+                        loại.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Liên kết nhanh</h3>
+                    <ul>
+                        <li><a th:href="@{/}">Trang chủ</a></li>
+                        <li sec:authorize="isAuthenticated()"><a th:href="@{/books}">Duyệt sách</a></li>
+                        <li><a href="#">Về chúng tôi</a></li>
+                        <li><a href="#">Liên hệ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Dịch vụ khách hàng</h3>
+                    <ul>
+                        <li><a href="#">Thông tin vận chuyển</a></li>
+                        <li><a href="#">Hoàn trả</a></li>
+                        <li><a href="#">Câu hỏi thường gặp</a></li>
+                        <li><a href="#">Hỗ trợ</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Theo dõi chúng tôi</h3>
+                    <p>Kết nối với chúng tôi trên mạng xã hội để nhận cập nhật và khuyến mãi.</p>
+                </div>
+            </div>
+
+            <div class="footer-divider"></div>
+
+            <div class="footer-bottom">
+                <div class="footer-bottom-text">
+                    &copy; <span th:text="${#dates.year(#dates.createNow())}">2026</span>
+                    Cửa hàng sách. Tất cả quyền được bảo lưu. |
+                    <a href="https://www.hutech.edu.vn/" target="_blank">Giáo dục HUTECH</a>
+                </div>
+                <ul class="footer-bottom-links">
+                    <li><a href="#">Chính sách bảo mật</a></li>
+                    <li><a href="#">Điều khoản dịch vụ</a></li>
+                    <li><a href="#">Cài đặt cookie</a></li>
+                </ul>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Tập lệnh -->
+    <script th:src="@{/js/main.js}"></script>
+    <script th:src="@{/js/cart.js}"></script>
+
+    <!-- CSRF meta tags cho AJAX requests -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+
+    <!-- Chatbox Widget -->
+    <link rel="stylesheet" th:href="@{/css/chatbox.css}">
+    <script th:src="@{/js/chatbox.js}"></script>
+    </th:block>
+
+    <!-- Theo dõi phân tích -->
+    <script>
+        // Theo dõi tương tác trang để kiểm tra A/B
+        document.addEventListener('DOMContentLoaded', function () {
+            // Theo dõi nhấp chuột (exclude user menu to prevent conflicts)
+            document.querySelectorAll('a, button').forEach(el => {
+                // Skip user menu toggle button to avoid conflicts
+                if (el.id === 'user-menu-toggle') {
+                    return;
+                }
+
+                el.addEventListener('click', function (e) {
+                    if (window.analyticsData) {
+                        window.analyticsData.lastClickTime = new Date().getTime();
+                        window.analyticsData.lastClickElement = this.className;
+                    }
+                });
+            });
+
+            // Theo dõi gửi form
+            document.querySelectorAll('form').forEach(form => {
+                form.addEventListener('submit', function () {
+                    if (window.analyticsData) {
+                        window.analyticsData.formSubmitted = true;
+                        window.analyticsData.formSubmitTime = new Date().getTime();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

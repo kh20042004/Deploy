@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thêm sách - Cửa hàng sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <main class="py-8">
+        <div class="container">
+            <div class="form-container mx-auto">
+                <h1 class="form-title">➕ Thêm sách mới</h1>
+                
+                <!-- Lỗi xác thực -->
+                <div th:if="${errors}" class="alert alert-danger mb-6">
+                    <strong>❌ Lỗi xác thực</strong>
+                    <ul>
+                        <li th:each="error : ${errors}" th:text="${error}"></li>
+                    </ul>
+                </div>
+                
+                <!-- Biểu mẫu thêm sách -->
+                <form th:action="@{/books/add}" th:object="${book}" method="post" enctype="multipart/form-data">
+                    <!-- Ảnh bìa sách -->
+                    <div class="form-group">
+                        <label for="imageFile">🖼️ Ảnh bìa sách</label>
+                        <input type="file" 
+                               class="form-control" 
+                               id="imageFile" 
+                               name="imageFile"
+                               accept="image/jpeg,image/png,image/jpg">
+                        <small class="form-help">Chấp nhận JPEG, PNG. Tối đa 5MB. Tự động resize về 300x400px.</small>
+                        <div id="image-preview" class="image-preview-box" style="display:none;">
+                            <img id="preview-img" alt="Xem trước" style="max-width:150px; max-height:200px; border-radius:8px;">
+                        </div>
+                    </div>
+
+                    <!-- Tiêu đề -->
+                    <div class="form-group">
+                        <label for="title">📖 Tiêu đề sách *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="title" 
+                               name="title"
+                               th:field="*{title}"
+                               placeholder="Nhập tiêu đề sách"
+                               required 
+                               autofocus>
+                        <span th:if="${#fields.hasErrors('title')}" class="form-error" th:errors="*{title}"></span>
+                    </div>
+
+                    <!-- Tác giả -->
+                    <div class="form-group">
+                        <label for="author">✍️ Tác giả *</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="author" 
+                               name="author"
+                               th:field="*{author}"
+                               placeholder="Nhập tên tác giả"
+                               required>
+                        <span th:if="${#fields.hasErrors('author')}" class="form-error" th:errors="*{author}"></span>
+                    </div>
+
+                    <!-- Giá -->
+                    <div class="form-group">
+                        <label for="price">💰 Giá (VNĐ) *</label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="price" 
+                               name="price"
+                               th:field="*{price}"
+                               placeholder="Nhập giá"
+                               step="1000"
+                               min="0"
+                               required>
+                        <span th:if="${#fields.hasErrors('price')}" class="form-error" th:errors="*{price}"></span>
+                    </div>
+
+                    <!-- Thể loại -->
+                    <div class="form-group">
+                        <label for="category">🏷️ Thể loại *</label>
+                        <select class="form-control" 
+                                id="category" 
+                                name="category.id"
+                                th:field="*{category.id}"
+                                required>
+                            <option value="">-- Chọn thể loại --</option>
+                            <option th:each="cat : ${categories}" 
+                                    th:value="${cat.id}" 
+                                    th:text="${cat.name}">
+                            </option>
+                        </select>
+                        <span th:if="${#fields.hasErrors('category')}" class="form-error" th:errors="*{category}"></span>
+                    </div>
+
+                    <!-- ISBN -->
+                    <div class="form-group">
+                        <label for="isbn">📎 ISBN</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="isbn" 
+                               name="isbn"
+                               th:field="*{isbn}"
+                               placeholder="Nhập ISBN (10 hoặc 13 số)"
+                               pattern="\d{10}|\d{13}"
+                               maxlength="13">
+                        <span th:if="${#fields.hasErrors('isbn')}" class="form-error" th:errors="*{isbn}"></span>
+                        <small class="form-help">Tùy chọn. Nhập 10 hoặc 13 chữ số.</small>
+                    </div>
+
+                    <!-- Nhà xuất bản -->
+                    <div class="form-group">
+                        <label for="publisher">🏢 Nhà xuất bản</label>
+                        <input type="text" 
+                               class="form-control" 
+                               id="publisher" 
+                               name="publisher"
+                               th:field="*{publisher}"
+                               placeholder="Nhập nhà xuất bản"
+                               maxlength="100">
+                        <span th:if="${#fields.hasErrors('publisher')}" class="form-error" th:errors="*{publisher}"></span>
+                    </div>
+
+                    <!-- Năm xuất bản -->
+                    <div class="form-group">
+                        <label for="publishYear">📅 Năm xuất bản</label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="publishYear" 
+                               name="publishYear"
+                               th:field="*{publishYear}"
+                               placeholder="Ví dụ: 2024"
+                               min="1800"
+                               max="2030">
+                        <span th:if="${#fields.hasErrors('publishYear')}" class="form-error" th:errors="*{publishYear}"></span>
+                    </div>
+
+                    <!-- Số lượng tồn kho -->
+                    <div class="form-group">
+                        <label for="quantity">📦 Số lượng tồn kho *</label>
+                        <input type="number" 
+                               class="form-control" 
+                               id="quantity" 
+                               name="quantity"
+                               th:field="*{quantity}"
+                               placeholder="Nhập số lượng"
+                               min="0"
+                               required>
+                        <span th:if="${#fields.hasErrors('quantity')}" class="form-error" th:errors="*{quantity}"></span>
+                    </div>
+
+                    <!-- Mô tả -->
+                    <div class="form-group">
+                        <label for="description">📖 Mô tả sách</label>
+                        <textarea class="form-control" 
+                                  id="description" 
+                                  name="description"
+                                  th:field="*{description}"
+                                  placeholder="Nhập mô tả sách..."
+                                  rows="4"
+                                  maxlength="1000"></textarea>
+                        <span th:if="${#fields.hasErrors('description')}" class="form-error" th:errors="*{description}"></span>
+                        <small class="form-help">Tối đa 1000 ký tự.</small>
+                    </div>
+
+                    <!-- Hành động biểu mẫu -->
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary btn-lg">✅ Thêm sách</button>
+                        <a th:href="@{/books}" class="btn btn-secondary btn-lg">❌ Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        window.analyticsData = window.analyticsData || {};
+        window.analyticsData.pageType = 'add-book';
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" 
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử đơn hàng - Cửa hàng sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <main class="py-8">
+        <div class="container">
+            <h1 class="mb-8">📋 Lịch sử đơn hàng</h1>
+
+            <!-- Danh sách đơn hàng -->
+            <div th:if="${!orders.isEmpty()}" class="books-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>🔢 Mã đơn</th>
+                            <th>📅 Ngày đặt</th>
+                            <th>📦 Số sản phẩm</th>
+                            <th>💰 Tổng tiền</th>
+                            <th>📌 Trạng thái</th>
+                            <th>⚙️ Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td>
+                                <strong th:text="'#' + ${order.id}"></strong>
+                            </td>
+                            <td th:text="${#dates.format(order.invoiceDate, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td>
+                                <span class="badge badge-primary" th:text="${order.itemInvoices.size()}"></span>
+                            </td>
+                            <td>
+                                <strong style="color: var(--secondary-600);">
+                                    <span th:text="${#numbers.formatDecimal(order.price, 1, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                                </strong>
+                            </td>
+                            <td>
+                                <span class="badge" 
+                                      th:classappend="${order.status.name() == 'PENDING'} ? '' : (${order.status.name() == 'CONFIRMED'} ? 'badge-primary' : (${order.status.name() == 'SHIPPING'} ? 'badge-primary' : (${order.status.name() == 'DELIVERED'} ? '' : '')))"
+                                      th:style="${order.status.name() == 'PENDING'} ? 'background:#f59e0b;color:#fff;' : (${order.status.name() == 'DELIVERED'} ? 'background:#10b981;color:#fff;' : (${order.status.name() == 'CANCELLED'} ? 'background:#ef4444;color:#fff;' : ''))"
+                                      th:text="${order.status.displayName}"></span>
+                            </td>
+                            <td>
+                                <a class="btn btn-primary btn-sm" 
+                                   th:href="@{/orders/{id}(id=${order.id})}">
+                                    👁️ Xem chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Chưa có đơn hàng -->
+            <div th:if="${orders.isEmpty()}" class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <h2 class="empty-state-title">Chưa có đơn hàng nào</h2>
+                <p class="empty-state-description">Bắt đầu mua sắm để tạo đơn hàng đầu tiên!</p>
+                <a class="btn btn-primary btn-lg" th:href="@{/books}">📚 Duyệt sách</a>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        window.analyticsData = window.analyticsData || {};
+        window.analyticsData.pageType = 'order-history';
+    </script>
+</body>
+</html>

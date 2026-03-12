@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sách - Cửa hàng sách</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+
+    <main class="py-8">
+        <div class="container">
+            <!-- Đầu trang trang -->
+            <div class="books-header">
+                <h1 class="books-title">📚 Bộ sưu tập sách của chúng tôi</h1>
+                <div class="books-actions">
+                    <!-- ADMIN ONLY: Nút thêm sách mới -->
+                    <a th:if="${#authorization.expression('hasRole(''ADMIN'')')}" class="btn btn-success"
+                        th:href="@{/books/add}">➕ Thêm sách mới</a>
+                </div>
+            </div>
+
+            <!-- Thanh tìm kiếm & Phần lọc -->
+            <div class="search-bar mb-6">
+                <form th:action="@{/books/search}" method="get" class="d-flex gap-2 w-full">
+                    <input type="text" name="keyword" class="form-control"
+                        placeholder="🔍 Tìm kiếm theo tiêu đề, tác giả hoặc thể loại..." th:value="${keyword ?: ''}">
+                    <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+                    <a th:if="${keyword}" class="btn btn-secondary" th:href="@{/books}">Xóa</a>
+                </form>
+            </div>
+
+            <!-- Bảng sách -->
+            <div th:if="${!books.isEmpty()}" class="books-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>�️ Ảnh</th>
+                            <th>📖 Tiêu đề</th>
+                            <th>✍️ Tác giả</th>
+                            <th>💰 Giá</th>
+                            <th>🏷️ Thể loại</th>                            <th>📦 Kho</th>                            <th>⚙️ Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="book : ${books}">
+                            <td style="width: 60px;">
+                                <img th:if="${book.imageUrl != null}" 
+                                     th:src="@{'/uploads/books/' + ${book.imageUrl}}" 
+                                     alt="Ảnh bìa" 
+                                     style="width:50px; height:67px; object-fit:cover; border-radius:4px;">
+                                <span th:if="${book.imageUrl == null}" style="font-size:2rem;">📕</span>
+                            </td>
+                            <td>
+                                <a th:href="@{/books/detail/{id}(id=${book.id})}" style="font-weight:bold; color:var(--primary-600); text-decoration:none;">
+                                    <span th:text="${book.title}"></span>
+                                </a>
+                            </td>
+                            <td th:text="${book.author}"></td>
+                            <td>
+                                <span style="color: var(--secondary-600); font-weight: bold;">
+                                    <span
+                                        th:text="${#numbers.formatDecimal(book.price, 1, 'COMMA', 0, 'POINT')}"></span>
+                                    VNĐ
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge badge-primary"
+                                    th:text="${book.category != null ? book.category.name : 'Chưa phân loại'}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${book.quantity != null && book.quantity > 0}" class="badge" style="background:#10b981;color:#fff;">
+                                    Còn <span th:text="${book.quantity}"></span>
+                                </span>
+                                <span th:if="${book.quantity == null || book.quantity == 0}" class="badge" style="background:#ef4444;color:#fff;">Hết hàng</span>
+                            </td>
+                            <td>
+                                <div class="book-actions">
+                                    <!-- ADMIN ONLY: Chỉnh sửa & Xóa sách -->
+                                    <div sec:authorize="hasRole('ROLE_ADMIN')" style="display: inline;">
+                                        <a class="btn btn-warning btn-sm" th:href="@{/books/edit/{id}(id=${book.id})}"
+                                            title="Chỉnh sửa sách">✏️ Chỉnh sửa</a>
+                                        <a class="btn btn-danger btn-sm" th:href="@{/books/delete/{id}(id=${book.id})}"
+                                            title="Xóa sách"
+                                            onclick="return confirm('Bạn có chắc chắn muốn xóa cuốn sách này không?')">🗑️
+                                            Xóa</a>
+                                    </div>
+
+                                    <!-- ALL AUTHENTICATED USERS: Thêm vào giỏ hàng -->
+                                    <div sec:authorize="isAuthenticated()" style="display: inline;">
+                                        <form th:if="${book.quantity != null && book.quantity > 0}" th:action="@{/cart/add-to-cart}" method="post" class="d-inline">
+                                            <input type="hidden" name="id" th:value="${book.id}">
+                                            <input type="hidden" name="name" th:value="${book.title}">
+                                            <input type="hidden" name="price" th:value="${book.price}">
+                                            <button type="submit" class="btn btn-success btn-sm"
+                                                title="Thêm vào giỏ hàng"
+                                                onclick="return confirm('Thêm cuốn sách này vào giỏ hàng của bạn?')">
+                                                🛒 Giỏ hàng
+                                            </button>
+                                        </form>
+                                        <span th:if="${book.quantity == null || book.quantity == 0}" class="btn btn-secondary btn-sm" style="opacity:0.6; cursor:not-allowed;">🚫 Hết hàng</span>
+                                        <!-- Yêu thích -->
+                                        <form th:action="@{/favorites/toggle/{id}(id=${book.id})}" method="post" class="d-inline">
+                                            <input type="hidden" name="returnUrl" value="/books">
+                                            <button type="submit" class="btn btn-sm"
+                                                th:classappend="${favoriteBookIds != null && favoriteBookIds.contains(book.id)} ? 'btn-favorite-active' : 'btn-favorite'"
+                                                th:title="${favoriteBookIds != null && favoriteBookIds.contains(book.id)} ? 'Bỏ yêu thích' : 'Yêu thích'">
+                                                <span th:if="${favoriteBookIds != null && favoriteBookIds.contains(book.id)}">❤️</span>
+                                                <span th:if="${favoriteBookIds == null || !favoriteBookIds.contains(book.id)}">🤍</span>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Trạng thái trống -->
+            <div th:if="${books.isEmpty()}" class="empty-state">
+                <div class="empty-state-icon">📭</div>
+                <h2 class="empty-state-title">Không tìm thấy sách</h2>
+                <p class="empty-state-description">
+                    <span th:if="${keyword}">Không có sách nào phù hợp với tìm kiếm của bạn. Hãy thử các từ khóa
+                        khác.</span>
+                    <span th:if="!${keyword}">Hiện không có sách nào có sẵn.</span>
+                </p>
+                <a th:if="${keyword}" class="btn btn-primary" th:href="@{/books}">Duyệt tất cả sách</a>
+            </div>
+
+            <!-- Phân trang -->
+            <div th:if="${totalPages > 1}" class="mt-8">
+                <nav aria-label="Điều hướng trang">
+                    <ul class="pagination">
+                        <!-- Nút trước -->
+                        <li th:classappend="${currentPage == 0} ? 'disabled'">
+                            <a class="page-link"
+                                th:href="${currentPage > 0} ? @{/books(pageNo=${currentPage - 1},keyword=${keyword},sortBy=${sortBy})} : '#'"
+                                th:text="'← Trước'"></a>
+                        </li>
+
+                        <!-- Số trang -->
+                        <li th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                            th:classappend="${currentPage == i} ? 'active' : ''">
+                            <a class="page-link" th:href="@{/books(pageNo=${i},keyword=${keyword},sortBy=${sortBy})}"
+                                th:text="${i + 1}"></a>
+                        </li>
+
+                        <!-- Nút tiếp theo -->
+                        <li th:classappend="${currentPage >= totalPages - 1} ? 'disabled' : ''">
+                            <a class="page-link"
+                                th:href="${currentPage < totalPages - 1} ? @{/books(pageNo=${currentPage + 1},keyword=${keyword},sortBy=${sortBy})} : '#'"
+                                th:text="'Tiếp theo →'"></a>
+                        </li>
+                    </ul>
+                </nav>
+                <p class="text-center text-muted mt-4">
+                    Trang <strong th:text="${currentPage + 1}"></strong> của
+                    <strong th:text="${totalPages}"></strong>
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <th:block th:replace="~{layout::footer}"></th:block>
+
+    <script>
+        window.analyticsData = window.analyticsData || {};
+        window.analyticsData.pageType = 'books-list';
+        window.analyticsData.bookCount = [[${ books.size() }]];
+    </script>
+</body>
+
+</html>

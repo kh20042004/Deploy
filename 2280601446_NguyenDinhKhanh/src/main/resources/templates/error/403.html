@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Truy cập bị từ chối</title>
+    <th:block th:replace="~{layout::link-css}"></th:block>
+    <th:block th:replace="~{layout::custom-css}"></th:block>
+</head>
+<body>
+    <th:block th:replace="~{layout::header}"></th:block>
+    
+    <main id="main-content">
+        <div class="error-container">
+            <div class="error-icon">🔐</div>
+            <div class="error-code">403</div>
+            <h1 class="error-title">Truy cập bị từ chối</h1>
+            <p class="error-description">
+                Xin lỗi, bạn không có quyền truy cập trang này. 
+                Nếu bạn cho rằng đây là một sai lầm, vui lòng liên hệ với hỗ trợ.
+            </p>
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">Quay lại trang chủ</a>
+                <a th:href="@{/books}" class="btn btn-secondary">Duyệt sách</a>
+            </div>
+        </div>
+    </main>
+    
+    <th:block th:replace="~{layout::footer}"></th:block>
+    
+    <script>
+        window.analyticsData.pageType = 'error-403';
+    </script>
+</body>
+</html>

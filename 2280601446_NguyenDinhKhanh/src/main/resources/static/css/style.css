@@ -1,0 +1,62 @@
+/* Header và Navigation */
+.navbar {
+    background-color: #f8f9fa !important;
+    padding: 0.5rem 1rem;
+}
+
+.navbar-nav {
+    display: flex;
+    flex-direction: row;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar-nav .nav-item {
+    display: inline-block;
+    margin-right: 1rem;
+}
+
+.navbar-nav .nav-link {
+    color: #007bff;
+    text-decoration: none;
+    padding: 0.5rem 1rem;
+    display: block;
+}
+
+.navbar-nav .nav-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+.navbar-nav .nav-link.active {
+    color: #0056b3;
+    font-weight: bold;
+}
+
+.navbar-brand {
+    color: #000;
+    font-size: 1.25rem;
+    font-weight: bold;
+    text-decoration: none;
+    margin-right: 2rem;
+}
+
+/* Pagination */
+nav.pagination-nav {
+    text-align: center;
+}
+
+.pagination {
+    display: inline-block;
+}
+
+/* Footer */
+.footer {
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    background-color: #f8f9fa;
+    padding: 1rem 0;
+    text-align: center;
+}
